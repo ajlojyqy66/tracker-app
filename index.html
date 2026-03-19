@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tracker" />
+  <meta name="theme-color" content="#0d0d0f" id="meta-theme" />
+  <meta name="description" content="Personal nutrition and habit tracker" />
+  <title>Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════════════════════════════
+       TAB: NUTRITION (main / home)
+  ══════════════════════════════════ -->
+  <div id="view-nut" class="view active">
+    <div class="page-header">
+      <h1>Nutrition</h1>
+      <div class="header-date" id="nut-header-date"></div>
+    </div>
+
+    <!-- Progress cards -->
+    <div id="nut-progress-section"></div>
+
+    <!-- New day action -->
+    <div id="nut-newday-section"></div>
+
+    <!-- Insight -->
+    <div id="nut-insight-wrap"></div>
+
+    <!-- Supplement checkboxes -->
+    <div id="supp-card-wrap"></div>
+
+    <!-- Entry mode toggle + form -->
+    <div class="card">
+      <div class="card-title">ADD MEAL</div>
+      <div class="seg-ctrl mb-12" id="entry-mode-ctrl">
+        <button class="active" data-mode="estimate">Estimate</button>
+        <button data-mode="manual">Manual</button>
+      </div>
+
+      <!-- Estimate mode -->
+      <div id="entry-estimate">
+        <div class="meal-input-area">
+          <textarea class="meal-textarea" id="meal-text-input"
+            placeholder="e.g. 2 eggs, toast, chicken 150g" rows="2"></textarea>
+          <button class="parse-btn" id="parse-meal-btn">Parse</button>
+        </div>
+        <small class="input-hint">Values are estimates — review before saving.</small>
+      </div>
+
+      <!-- Manual mode -->
+      <div id="entry-manual" style="display:none">
+        <input class="text-input" id="manual-label" type="text"
+          placeholder='Label (e.g. "Protein shake")' autocomplete="off" />
+        <div class="manual-macro-row">
+          <div class="manual-macro-field">
+            <label for="manual-kcal">Calories</label>
+            <input class="macro-input" id="manual-kcal" type="number"
+              inputmode="numeric" placeholder="0" min="0" />
+          </div>
+          <div class="manual-macro-field">
+            <label for="manual-pro">Protein (g)</label>
+            <input class="macro-input" id="manual-pro" type="number"
+              inputmode="decimal" placeholder="0" min="0" />
+          </div>
+        </div>
+        <div class="btn-row mt-8">
+          <button class="btn-secondary" id="save-as-preset-btn">Save as Preset</button>
+          <button class="btn-primary blue flex-1" id="manual-save-btn">Add Entry</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parsed preview (estimate mode) -->
+    <div class="card" id="parsed-preview-card" style="display:none">
+      <div class="card-title">REVIEW & EDIT</div>
+      <div id="parsed-items-list"></div>
+      <div class="parsed-totals" id="parsed-totals-row"></div>
+      <div class="btn-row mt-12">
+        <button class="btn-secondary" id="parsed-cancel-btn">Cancel</button>
+        <button class="btn-primary blue flex-1" id="parsed-save-btn">Save Meal</button>
+      </div>
+    </div>
+
+    <!-- Quick presets -->
+    <div class="card" id="presets-card">
+      <div class="card-title-row">
+        <div class="card-title" style="margin:0">PRESETS</div>
+        <button class="btn-ghost" id="manage-presets-btn">Manage</button>
+      </div>
+      <div id="presets-list"></div>
+    </div>
+
+    <!-- Today's log -->
+    <div class="card">
+      <div class="card-title">TODAY'S LOG</div>
+      <div id="nut-meal-log"></div>
+    </div>
+
+  </div><!-- /view-nut -->
+
+
+  <!-- ══════════════════════════════════
+       TAB: CHARTS / HISTORY
+  ══════════════════════════════════ -->
+  <div id="view-charts" class="view">
+    <div class="page-header">
+      <h1>History</h1>
+    </div>
+
+    <!-- 7-day averages -->
+    <div class="card" id="history-avg-card"></div>
+
+    <!-- Calorie chart -->
+    <div class="card">
+      <div class="card-title">CALORIES — 7 DAYS</div>
+      <div class="chart-container" id="chart-cal-wrap">
+        <div class="bar-chart" id="chart-cal"></div>
+      </div>
+    </div>
+
+    <!-- Protein chart -->
+    <div class="card">
+      <div class="card-title">PROTEIN — 7 DAYS</div>
+      <div class="chart-container" id="chart-pro-wrap">
+        <div class="bar-chart" id="chart-pro"></div>
+      </div>
+    </div>
+
+    <!-- Cigarette chart -->
+    <div class="card">
+      <div class="card-title">CIGARETTES — 7 DAYS</div>
+      <div class="chart-container">
+        <div class="bar-chart" id="chart-cig"></div>
+      </div>
+    </div>
+
+    <!-- Nutrition history list -->
+    <div class="card">
+      <div class="card-title">NUTRITION HISTORY</div>
+      <div id="nut-history-list"></div>
+    </div>
+
+    <!-- Cigarette history list -->
+    <div class="card">
+      <div class="card-title">CIGARETTE HISTORY</div>
+      <div id="cig-history-list"></div>
+    </div>
+
+  </div><!-- /view-charts -->
+
+
+  <!-- ══════════════════════════════════
+       TAB: SETTINGS
+  ══════════════════════════════════ -->
+  <div id="view-settings" class="view">
+    <div class="page-header"><h1>Settings</h1></div>
+
+    <div class="card">
+      <div class="card-title">NUTRITION TARGETS</div>
+      <div class="settings-row">
+        <div><div class="sr-label">Daily Calories</div></div>
+        <input class="settings-input" type="number" inputmode="numeric"
+          id="set-cal-target" placeholder="2000" />
+      </div>
+      <div class="settings-row" style="border:none">
+        <div>
+          <div class="sr-label">Daily Protein</div>
+          <div class="sr-sub">grams</div>
+        </div>
+        <input class="settings-input" type="number" inputmode="numeric"
+          id="set-pro-target" placeholder="140" />
+      </div>
+      <button class="btn-primary blue mt-12" id="save-settings-btn">Save Targets</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">APPEARANCE</div>
+      <div class="settings-row" style="border:none">
+        <div><div class="sr-label">Theme</div></div>
+        <div class="seg-ctrl" style="margin:0;width:180px">
+          <button id="theme-light">Light</button>
+          <button id="theme-dark" class="active">Dark</button>
+          <button id="theme-auto">Auto</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">DATA BACKUP</div>
+      <div class="settings-row">
+        <div>
+          <div class="sr-label">Export Data</div>
+          <div class="sr-sub">Download JSON</div>
+        </div>
+        <button class="btn-secondary" style="flex:0;padding:10px 14px" id="export-btn">Export</button>
+      </div>
+      <div class="settings-row" style="border:none">
+        <div>
+          <div class="sr-label">Import Data</div>
+          <div class="sr-sub">Restore from JSON</div>
+        </div>
+        <button class="btn-secondary" style="flex:0;padding:10px 14px" id="import-btn">Import</button>
+        <input type="file" id="import-file-input" accept=".json" style="display:none" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">DANGER ZONE</div>
+      <div class="settings-row" style="border:none">
+        <div>
+          <div class="sr-label">Reset All Data</div>
+          <div class="sr-sub">Permanently delete everything</div>
+        </div>
+        <button class="btn-danger" style="flex:0;padding:10px 14px" id="reset-btn">Reset</button>
+      </div>
+    </div>
+
+    <div style="height:24px"></div>
+  </div><!-- /view-settings -->
+
+
+  <!-- ══════════════════════════════════
+       BOTTOM NAVIGATION
+  ══════════════════════════════════ -->
+  <nav id="bottom-nav">
+    <button class="nav-item active" data-view="nut">
+      <span class="nav-icon">◈</span>
+      <span>Nutrition</span>
+    </button>
+    <button class="nav-item" data-view="charts">
+      <span class="nav-icon">▦</span>
+      <span>History</span>
+    </button>
+    <button class="nav-item" data-view="settings">
+      <span class="nav-icon">◧</span>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+
+<!-- ══════════════════════════════════
+     FLOATING CIGARETTE BUTTON
+══════════════════════════════════ -->
+<button id="cig-fab" aria-label="Cigarette tracker">
+  <span id="cig-fab-count">0</span>
+  <span class="cig-fab-icon">◎</span>
+</button>
+
+<!-- Cigarette popup panel -->
+<div id="cig-popup" role="dialog" aria-modal="true" aria-label="Cigarette tracker">
+  <div class="cig-popup-inner">
+    <div class="cig-popup-header">
+      <div class="cig-popup-title">Today's Cigarettes</div>
+      <button class="cig-popup-close" id="cig-popup-close" aria-label="Close">✕</button>
+    </div>
+    <div class="cig-popup-count" id="cig-popup-count">0</div>
+    <div class="cig-popup-date" id="cig-popup-date"></div>
+    <div class="cig-popup-actions">
+      <button class="cig-action-btn secondary" id="cig-undo-btn">↩ Undo</button>
+      <button class="cig-action-btn primary" id="cig-add-btn">+ Cigarette</button>
+    </div>
+    <div class="cig-popup-hint">Tap outside to close</div>
+  </div>
+</div>
+<!-- Popup backdrop -->
+<div id="cig-popup-backdrop"></div>
+
+
+<!-- ══════════════════════════════════
+     MODALS
+══════════════════════════════════ -->
+
+<!-- Nutrition new day -->
+<div class="modal-backdrop" id="nut-newday-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Start a New Day?</div>
+    <p>Today's meals will be saved to history and the log will reset.</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="nut-newday-cancel">Cancel</button>
+      <button class="btn-primary blue" id="nut-newday-confirm">Start New Day</button>
+    </div>
+  </div>
+</div>
+
+<!-- Presets manager -->
+<div class="modal-backdrop" id="presets-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Manage Presets</div>
+    <div id="presets-manager-list"></div>
+    <button class="btn-secondary mt-12" id="presets-modal-close">Done</button>
+  </div>
+</div>
+
+<!-- Edit entry -->
+<div class="modal-backdrop" id="edit-entry-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Entry</div>
+    <input class="text-input mt-8" id="edit-entry-label" type="text" placeholder="Label" />
+    <div class="manual-macro-row mt-8">
+      <div class="manual-macro-field">
+        <label for="edit-entry-kcal">Calories</label>
+        <input class="macro-input" id="edit-entry-kcal" type="number" inputmode="numeric" min="0" />
+      </div>
+      <div class="manual-macro-field">
+        <label for="edit-entry-pro">Protein (g)</label>
+        <input class="macro-input" id="edit-entry-pro" type="number" inputmode="decimal" min="0" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="edit-entry-cancel">Cancel</button>
+      <button class="btn-primary blue" id="edit-entry-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset confirm -->
+<div class="modal-backdrop" id="reset-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Reset All Data?</div>
+    <p>All nutrition logs, cigarette history, presets, and settings will be permanently deleted.</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="reset-cancel">Cancel</button>
+      <button class="btn-danger" id="reset-confirm">Delete Everything</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Tracker",
+  "short_name": "Tracker",
+  "description": "Personal nutrition and habit tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d0d0f",
+  "theme_color": "#0d0d0f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='44' fill='%230d0d0f'/><text y='128' x='96' text-anchor='middle' font-size='100' font-family='system-ui'>◈</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
